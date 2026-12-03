@@ -219,6 +219,22 @@ class Renderer:
 
             kind = row.get("type", "")
             value = data.get(path)
+            if kind == "note":
+                text = self.fill_refs(self.form.label(row), data)
+                if value not in (None, ""):
+                    out.append(
+                        f"<div class='q'><div class='label'>{html.escape(text)}</div>"
+                        f"<div class='answer'>{html.escape(str(value))}</div></div>"
+                    )
+                else:
+                    out.append(
+                        f"<div class='q'><div class='label' style='flex:1'>"
+                        f"{html.escape(text)}</div></div>"
+                    )
+                continue
+            if kind in SKIP_TYPES or value in (None, ""):
+                continue
+            value = data.get(path)
             if kind in SKIP_TYPES or value in (None, ""):
                 continue
             out.append(
@@ -240,6 +256,17 @@ class Renderer:
                 return img
         return html.escape(str(value))
 
+    def fill_refs(self, text, data):
+        """Replace ${question_name} with that question's answer."""
+        def repl(m):
+            name = m.group(1)
+            for source in (data, self.submission):
+                for key, value in source.items():
+                    if key == name or key.endswith("/" + name):
+                        return str(value)
+            return ""
+        return re.sub(r"\$\{([^}]+)\}", repl, text)
+        
     def image(self, filename):
         for att in self.attachments:
             stored = att.get("filename", "")
