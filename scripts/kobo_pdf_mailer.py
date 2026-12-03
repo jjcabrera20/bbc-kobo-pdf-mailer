@@ -30,7 +30,7 @@ KOBO_HEADERS = {"Authorization": f"Token {os.environ.get('KOBO_TOKEN', '')}"}
 # Question types that hold no answer worth printing.
 SKIP_TYPES = {
     "calculate", "start", "end", "today", "deviceid", "username", "phonenumber",
-    "simserial", "subscriberid", "audit", "hidden", "note", "start-geopoint",
+    "simserial", "subscriberid", "audit", "hidden", "start-geopoint",
     "background-audio", "xml-external", "csv-external",
 }
 
